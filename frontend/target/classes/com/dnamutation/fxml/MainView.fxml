@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.chart.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.dnamutation.controller.MainController"
+            styleClass="root-pane">
+
+    <top>
+        <HBox styleClass="header-bar" alignment="CENTER_LEFT" spacing="16">
+            <padding><Insets top="14" right="24" bottom="14" left="24"/></padding>
+            <Label text="🧬" style="-fx-font-size: 30px;"/>
+            <VBox spacing="2">
+                <Label text="DNA Mutation Tracker" styleClass="app-title"/>
+                <Label text="Substitution · Insertion · Deletion · Codon Analysis · Missense · Nonsense · Frameshift"
+                       styleClass="app-subtitle"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <VBox alignment="CENTER_RIGHT" spacing="2">
+                <Label text="Server Status" styleClass="section-label"/>
+                <Label fx:id="backendStatusLabel" text="Checking..." styleClass="status-badge"/>
+            </VBox>
+        </HBox>
+    </top>
+
+    <center>
+        <HBox spacing="0">
+
+            <VBox styleClass="left-panel" spacing="12" prefWidth="320" minWidth="260">
+                <padding><Insets top="16" right="14" bottom="16" left="16"/></padding>
+
+                <Label text="🧪 Reference Sequence (Original)" styleClass="section-header"/>
+                <Label text="Paste the original / wild-type DNA sequence:" styleClass="section-hint"/>
+                <TextArea fx:id="seq1Input"
+                          promptText="ATGCGATCGATCGGCTAGC..."
+                          styleClass="peptide-input"
+                          prefHeight="150" wrapText="true"/>
+
+                <Label text="🔬 Query Sequence (Mutated)" styleClass="section-header"/>
+                <Label text="Paste the mutated / variant DNA sequence:" styleClass="section-hint"/>
+                <TextArea fx:id="seq2Input"
+                          promptText="ATGCGATCGATCGGCAAGC..."
+                          styleClass="peptide-input"
+                          prefHeight="150" wrapText="true"/>
+
+                <Button fx:id="sampleButton" text="💡 Load Sample Sequences"
+                        styleClass="secondary-button"
+                        onAction="#onLoadSampleClicked"
+                        maxWidth="Infinity"/>
+
+                <Separator/>
+
+                <Button fx:id="analyzeButton" text="🔍 Analyze Mutations"
+                        styleClass="primary-button"
+                        onAction="#onAnalyzeClicked"
+                        maxWidth="Infinity" prefHeight="42"/>
+
+                <HBox spacing="8">
+                    <Button fx:id="clearButton" text="🗑 Clear"
+                            styleClass="danger-button"
+                            onAction="#onClearClicked"
+                            HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <Button fx:id="exportButton" text="💾 Export CSV"
+                            styleClass="success-button"
+                            onAction="#onExportClicked"
+                            HBox.hgrow="ALWAYS" maxWidth="Infinity"
+                            disable="true"/>
+                </HBox>
+
+            </VBox>
+
+            <Separator orientation="VERTICAL"/>
+
+            <VBox HBox.hgrow="ALWAYS" spacing="0">
+
+                <HBox styleClass="stats-bar" spacing="0" alignment="CENTER">
+                    <padding><Insets top="10" right="16" bottom="10" left="16"/></padding>
+                    <VBox styleClass="stat-box" alignment="CENTER" HBox.hgrow="ALWAYS">
+                        <Label fx:id="labelTotal" text="0" styleClass="stat-number"/>
+                        <Label text="Total Mutations" styleClass="stat-label"/>
+                    </VBox>
+                    <Separator orientation="VERTICAL"/>
+                    <VBox styleClass="stat-box" alignment="CENTER" HBox.hgrow="ALWAYS">
+                        <Label fx:id="labelSubs" text="0" styleClass="stat-number-blue"/>
+                        <Label text="Substitutions" styleClass="stat-label"/>
+                    </VBox>
+                    <Separator orientation="VERTICAL"/>
+                    <VBox styleClass="stat-box" alignment="CENTER" HBox.hgrow="ALWAYS">
+                        <Label fx:id="labelIns" text="0" styleClass="stat-number-green"/>
+                        <Label text="Insertions" styleClass="stat-label"/>
+                    </VBox>
+                    <Separator orientation="VERTICAL"/>
+                    <VBox styleClass="stat-box" alignment="CENTER" HBox.hgrow="ALWAYS">
+                        <Label fx:id="labelDel" text="0" styleClass="stat-number-red"/>
+                        <Label text="Deletions" styleClass="stat-label"/>
+                    </VBox>
+                    <Separator orientation="VERTICAL"/>
+                    <VBox styleClass="stat-box" alignment="CENTER" HBox.hgrow="ALWAYS">
+                        <Label fx:id="labelSimilarity" text="-" styleClass="stat-number-yellow"/>
+                        <Label text="Similarity" styleClass="stat-label"/>
+                    </VBox>
+                    <Separator orientation="VERTICAL"/>
+                    <VBox styleClass="stat-box" alignment="CENTER" HBox.hgrow="ALWAYS">
+                        <Label fx:id="labelSyn" text="0" styleClass="stat-number-green"/>
+                        <Label text="Synonymous" styleClass="stat-label"/>
+                    </VBox>
+                    <Separator orientation="VERTICAL"/>
+                    <VBox styleClass="stat-box" alignment="CENTER" HBox.hgrow="ALWAYS">
+                        <Label fx:id="labelMis" text="0" styleClass="stat-number-yellow"/>
+                        <Label text="Missense" styleClass="stat-label"/>
+                    </VBox>
+                    <Separator orientation="VERTICAL"/>
+                    <VBox styleClass="stat-box" alignment="CENTER" HBox.hgrow="ALWAYS">
+                        <Label fx:id="labelNon" text="0" styleClass="stat-number-red"/>
+                        <Label text="Nonsense" styleClass="stat-label"/>
+                    </VBox>
+                </HBox>
+
+                <TableView fx:id="resultsTable"
+                           styleClass="results-table"
+                           VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colPosition" text="Position"       prefWidth="75"/>
+                        <TableColumn fx:id="colType"     text="Type"           prefWidth="100"/>
+                        <TableColumn fx:id="colRefBase"  text="Ref Base"       prefWidth="75"/>
+                        <TableColumn fx:id="colMutBase"  text="Mut Base"       prefWidth="75"/>
+                        <TableColumn fx:id="colRefCodon" text="Ref Codon"      prefWidth="85"/>
+                        <TableColumn fx:id="colMutCodon" text="Mut Codon"      prefWidth="85"/>
+                        <TableColumn fx:id="colRefAa"    text="Ref AA"         prefWidth="75"/>
+                        <TableColumn fx:id="colMutAa"    text="Mut AA"         prefWidth="75"/>
+                        <TableColumn fx:id="colClass"    text="Classification" prefWidth="120"/>
+                        <TableColumn fx:id="colDesc"     text="Description"    prefWidth="300"/>
+                    </columns>
+                </TableView>
+
+                <HBox spacing="0" prefHeight="240">
+                    <BarChart fx:id="mutationChart"
+                              HBox.hgrow="ALWAYS"
+                              styleClass="binding-chart"
+                              animated="true">
+                        <xAxis><CategoryAxis fx:id="chartXAxis"/></xAxis>
+                        <yAxis><NumberAxis fx:id="chartYAxis"/></yAxis>
+                    </BarChart>
+                    <Separator orientation="VERTICAL"/>
+                    <PieChart fx:id="mutationPie"
+                              prefWidth="300"
+                              styleClass="binder-pie-chart"
+                              animated="true"
+                              labelsVisible="true"/>
+                </HBox>
+
+                <HBox spacing="0" prefHeight="100">
+                    <VBox HBox.hgrow="ALWAYS" spacing="2">
+                        <padding><Insets top="4" right="8" bottom="4" left="8"/></padding>
+                        <Label text="Reference Sequence:" styleClass="section-hint"/>
+                        <TextArea fx:id="seq1Display" styleClass="peptide-input"
+                                  prefHeight="80" editable="false" wrapText="true"/>
+                    </VBox>
+                    <VBox HBox.hgrow="ALWAYS" spacing="2">
+                        <padding><Insets top="4" right="8" bottom="4" left="8"/></padding>
+                        <Label text="Mutated Sequence:" styleClass="section-hint"/>
+                        <TextArea fx:id="seq2Display" styleClass="peptide-input"
+                                  prefHeight="80" editable="false" wrapText="true"/>
+                    </VBox>
+                    <VBox HBox.hgrow="ALWAYS" spacing="2">
+                        <padding><Insets top="4" right="8" bottom="4" left="8"/></padding>
+                        <Label text="Difference (| = match, X = mutation):" styleClass="section-hint"/>
+                        <TextArea fx:id="diffDisplay" styleClass="diff-display"
+                                  prefHeight="80" editable="false" wrapText="true"/>
+                    </VBox>
+                </HBox>
+
+            </VBox>
+        </HBox>
+    </center>
+
+    <bottom>
+        <HBox styleClass="status-bar" alignment="CENTER_LEFT" spacing="16">
+            <padding><Insets top="8" right="20" bottom="8" left="20"/></padding>
+            <Label fx:id="statusLabel"
+                   text="Ready. Paste two DNA sequences and click Analyze Mutations."
+                   styleClass="status-text" HBox.hgrow="ALWAYS"/>
+            <ProgressBar fx:id="progressBar" progress="0"
+                         prefWidth="200" styleClass="progress"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>
